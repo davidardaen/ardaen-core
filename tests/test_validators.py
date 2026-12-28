@@ -45,3 +45,20 @@ def test_leespositie_blijft_bewaard():
     f.read(5)
     validate_merkteken(f)
     assert f.tell() == 5
+
+
+class _Opgeslagen:
+    """Nabootsing van een FieldFile dat al in de opslag staat: de inhoud is weg of niet te openen."""
+    _committed = True
+
+    def __init__(self, naam):
+        self.name = naam
+
+    def read(self, n=-1):
+        raise FileNotFoundError(self.name)
+
+
+def test_opgeslagen_bestand_wordt_niet_herlezen_maar_de_extensie_telt_nog():
+    validate_merkteken(_Opgeslagen("practice/merk/woordmerk.svg"))
+    with pytest.raises(ValidationError):
+        validate_merkteken(_Opgeslagen("practice/merk/woordmerk.gif"))

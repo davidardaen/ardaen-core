@@ -44,6 +44,11 @@ def validate_merkteken(file):
     ext = naam.rsplit(".", 1)[-1] if "." in naam else ""
     if ext not in MERKTEKEN_EXTENSIES:
         raise ValidationError("Een merkteken is een svg of een png.")
+    # Een bestand dat al in de opslag staat (FieldFile met _committed) is bij het opladen al
+    # gelezen. Het opnieuw openen bij elke full_clean() is zinloos, en als het ondertussen van de
+    # schijf verdween, mag dat geen profielopslag doen ontploffen: dan telt enkel de extensie.
+    if getattr(file, "_committed", False):
+        return
     grootte = getattr(file, "size", None)
     if grootte is not None and grootte > _LEESGRENS:
         raise ValidationError("Het bestand is groter dan 2 MB; een merkteken hoort klein te zijn.")
