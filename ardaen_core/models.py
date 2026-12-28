@@ -176,6 +176,11 @@ class Recipient(TenantScopedModel):
     reason = models.CharField(max_length=255, blank=True,
                               help_text="Waarom er niets vertrok: poort dicht, nooit-lijst, onbestelbaar domein, of een fout.")
     esp_id = models.CharField(max_length=255, blank=True, help_text="Het id dat de verzender (ESP) teruggaf, als die er een gaf.")
+    extra = models.JSONField(
+        default=dict, blank=True,
+        help_text="Wat de verzendhaak van het platform nodig heeft bij deze rij: koppen, tags, metadata, trackingkeuze. "
+                  "Het pakket leest dit niet.",
+    )
     sent_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

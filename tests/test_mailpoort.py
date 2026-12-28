@@ -78,3 +78,18 @@ def test_send_gated_verstuurt_enkel_wat_de_poort_doorlaat(settings, mailoutbox):
     assert send_gated("mag.niet@elders.test", "Onderwerp", "Tekst") is False
     assert [m.to for m in mailoutbox] == [["mag@school.test"]]
     assert mailoutbox[0].alternatives[0][1] == "text/html"
+
+
+def test_een_platform_met_eigen_knopnamen_zet_het_voorvoegsel(settings):
+    """Parcours heet zijn knoppen EXPO_EMAIL_*; de poort leest die dan, ook als een test ze wisselt."""
+    settings.CORE_MAIL_PREFIX = "EXPO_EMAIL"
+    settings.EXPO_EMAIL_LIVE = True
+    settings.EXPO_EMAIL_ALLOWLIST = []
+    settings.EXPO_EMAIL_DICHT = ["deelnemers"]
+    settings.EXPO_EMAIL_NOOIT = ["tom@elders.test"]
+    settings.EXPO_EMAIL_ONBESTELBAAR = []
+    settings.CORE_MAIL_LIVE = False  # de canonieke naam telt niet meer zodra het voorvoegsel gezet is
+    assert may_send("wie@elders.test", soort="aanmelden")
+    assert not may_send("wie@elders.test", soort="deelnemers")
+    assert not may_send("tom@elders.test", soort="aanmelden")
+    assert dry_run("deelnemers") and not dry_run("aanmelden")

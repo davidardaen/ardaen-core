@@ -45,7 +45,7 @@ def prepare(*, tenant, kind, title, recipients, context=None, by=None, follow_up
     """Zet post klaar. Verstuurt niets.
 
     ``recipients`` is een lijst van dicts met ``address``, ``subject``, ``body`` en optioneel
-    ``name`` en ``html``. Elke ontvanger krijgt zijn eigen tekst. Een adres dat twee keer in de
+    ``name``, ``html`` en ``extra`` (wat de verzendhaak van het platform bij deze rij nodig heeft). Elke ontvanger krijgt zijn eigen tekst. Een adres dat twee keer in de
     lijst staat, krijgt twee rijen: stilzwijgend samenvoegen zou verbergen dat iemand dubbel in een
     lijst zit.
     """
@@ -63,6 +63,7 @@ def prepare(*, tenant, kind, title, recipients, context=None, by=None, follow_up
             tenant=tenant, message=message,
             address=(r["address"] or "").strip(), name=r.get("name", ""),
             subject=r["subject"], body=r["body"], html=r.get("html", "") or "",
+            extra=dict(r.get("extra") or {}),
         )
         for r in recipients
         if (r.get("address") or "").strip()
