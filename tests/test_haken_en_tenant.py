@@ -81,3 +81,29 @@ def test_check_meldt_een_onbekende_dichte_soort_en_lege_soorten(settings):
     assert [f.id for f in controleer_instellingen(None)] == ["ardaen_core.E002"]
     settings.ARDAEN_CORE_TENANT_MODEL = ""
     assert "ardaen_core.E001" in [f.id for f in controleer_instellingen(None)]
+
+
+def test_extra_per_rij_bereikt_de_verzendhaak(huurder_a, settings):
+    """Een nieuwsbrief draagt per abonnee een afmeldlink en metadata; dat hoort bij de rij, niet bij het pakket."""
+    from tests import hooks_proef
+
+    settings.CORE_HOOKS = "tests.hooks_proef"
+    settings.CORE_MAIL_ALLOWLIST = ["@elders.example"]
+    gezien = {}
+    hooks_proef.VERZONDEN.clear()
+    oud = hooks_proef.verzend
+
+    def _onthoud(recipient):
+        gezien[recipient.address] = recipient.extra
+        return oud(recipient)
+
+    hooks_proef.verzend = _onthoud
+    try:
+        bericht = prepare(tenant=huurder_a, kind="nieuwsbrief", title="Editie 2", recipients=[
+            {"address": "een@elders.example", "subject": "O", "body": "T", "extra": {"metadata": {"abonnee": 1}}},
+            {"address": "twee@elders.example", "subject": "O", "body": "T"},
+        ])
+        release(bericht)
+    finally:
+        hooks_proef.verzend = oud
+    assert gezien == {"een@elders.example": {"metadata": {"abonnee": 1}}, "twee@elders.example": {}}
