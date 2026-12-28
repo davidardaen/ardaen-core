@@ -13,6 +13,7 @@ Wat erin zit (0.1.0):
   `withdraw(message)`; `na_vrijgave(sleutel)` voor nawerk; `may_read` en `may_release` via de haken.
 - `ardaen_core.hooks`: wat het platform zelf beslist (wie mag lezen en vrijgeven, hoe een naam heet, hoe er verstuurd wordt).
 - Een systeemcheck die een typefout in de dichte soorten laat falen vóór de uitrol.
+- `ardaen_core.validators.validate_merkteken` (0.1.3): een woordmerk of monogram is svg zonder actieve of externe inhoud, of png.
 
 ## Installeren in een platform
 
