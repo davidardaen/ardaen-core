@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ardaen-core"
-version = "0.1.1"
+version = "0.1.2"
 description = "Gedeelde ruggengraat van de Ardaen-platformen: tenantbasis, mailpoort en uitbox"
 readme = "LEESMIJ.md"
 requires-python = ">=3.12"

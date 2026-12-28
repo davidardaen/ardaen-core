@@ -11,6 +11,8 @@ Optioneel:
 - ARDAEN_CORE_ACTOR_MODEL: wie iets deed (standaard AUTH_USER_MODEL; Parcours: "accounts.Membership").
 - CORE_MAIL_SOORTEN_KORT: dezelfde sleutels in één of twee woorden, voor een kolom.
 - CORE_MAIL_LIVE, CORE_MAIL_ALLOWLIST, CORE_MAIL_DICHT, CORE_MAIL_NOOIT, CORE_MAIL_ONBESTELBAAR: de poort.
+- CORE_MAIL_PREFIX: een platform dat zijn knoppen al anders noemt (Parcours: EXPO_EMAIL_LIVE, ...) zet hier
+  dat voorvoegsel; de poort leest dan die namen, ook als tests ze per test wisselen. Standaard "CORE_MAIL".
 - CORE_HOOKS: pad naar een module met de haken (zie hooks.py).
 """
 from functools import lru_cache
@@ -29,33 +31,45 @@ def actor_model() -> str:
     return getattr(settings, "ARDAEN_CORE_ACTOR_MODEL", "") or settings.AUTH_USER_MODEL
 
 
+def _knop(naam: str, standaard):
+    """Een knop van de poort onder het voorvoegsel van het platform (CORE_MAIL_PREFIX, standaard CORE_MAIL)."""
+    prefix = getattr(settings, "CORE_MAIL_PREFIX", "CORE_MAIL") or "CORE_MAIL"
+    return getattr(settings, f"{prefix}_{naam}", standaard)
+
+
 def soorten() -> dict:
-    return dict(getattr(settings, "CORE_MAIL_SOORTEN", {}) or {})
+    waarde = getattr(settings, "CORE_MAIL_SOORTEN", None)
+    if waarde is None:
+        waarde = _knop("SOORTEN", {})
+    return dict(waarde or {})
 
 
 def soorten_kort() -> dict:
-    kort = dict(getattr(settings, "CORE_MAIL_SOORTEN_KORT", {}) or {})
+    waarde = getattr(settings, "CORE_MAIL_SOORTEN_KORT", None)
+    if waarde is None:
+        waarde = _knop("SOORTEN_KORT", {})
+    kort = dict(waarde or {})
     return {k: kort.get(k, k) for k in soorten()}
 
 
 def live() -> bool:
-    return bool(getattr(settings, "CORE_MAIL_LIVE", False))
+    return bool(_knop("LIVE", False))
 
 
 def allowlist() -> list:
-    return list(getattr(settings, "CORE_MAIL_ALLOWLIST", []) or [])
+    return list(_knop("ALLOWLIST", []) or [])
 
 
 def dicht_lijst() -> list:
-    return list(getattr(settings, "CORE_MAIL_DICHT", []) or [])
+    return list(_knop("DICHT", []) or [])
 
 
 def nooit_lijst() -> list:
-    return list(getattr(settings, "CORE_MAIL_NOOIT", []) or [])
+    return list(_knop("NOOIT", []) or [])
 
 
 def onbestelbaar_lijst() -> list:
-    waarde = getattr(settings, "CORE_MAIL_ONBESTELBAAR", None)
+    waarde = _knop("ONBESTELBAAR", None)
     return list(ONBESTELBAAR_STANDAARD) if waarde is None else list(waarde)
 
 

@@ -6,4 +6,4 @@ een actor, een context en de regels van David voor post: klaarzetten verstuurt n
 vraagt de poort, en elke weigering krijgt een reden die een mens begrijpt.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
